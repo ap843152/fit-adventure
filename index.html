@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff8a3d">
+<meta name="description" content="用手機前鏡頭確認動作、每天完成一課的增肌減脂小遊戲。">
+<title>燃脂大冒險｜每天一課，動起來</title>
+<style>
+:root{--bg:#fff4e6;--bg2:#ffe3c4;--orange:#ff8a3d;--orange-d:#d9661c;--teal:#17b097;--teal-d:#0e8471;--navy:#24324a;--muted:#6b7a90;--red:#ef5b52;--yellow:#ffd23f;--card:#fff;--line:#f1dcc5}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,var(--bg2),var(--bg) 40%,#fffaf4);color:var(--navy);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100vh}
+button{font:inherit;min-height:48px;border:0;border-radius:16px;padding:11px 18px;background:var(--orange);color:#fff;font-weight:900;cursor:pointer;box-shadow:0 4px 0 var(--orange-d);transition:transform .1s,box-shadow .1s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--orange-d)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.ghost{background:#fff;color:var(--navy);box-shadow:0 4px 0 #e2cdb6}
+button.teal{background:var(--teal);box-shadow:0 4px 0 var(--teal-d)}
+button.small{min-height:40px;padding:7px 12px;font-size:14px}
+.wrap{width:min(560px,100%);margin:auto;padding:12px 14px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{font-size:26px;font-weight:1000;letter-spacing:.03em;white-space:nowrap}
+.brand span{color:var(--orange)}
+.pills{display:flex;gap:6px}
+.pill{background:#fff;border:2px solid var(--line);border-radius:99px;padding:6px 10px;font-weight:900;font-size:14px;white-space:nowrap}
+.rank{margin-top:10px;background:#ffffffb0;border-radius:16px;padding:9px 12px}
+.rank-row{display:flex;justify-content:space-between;font-size:13px;font-weight:900;margin-bottom:6px}
+.bar{height:12px;background:#f3e2cf;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--yellow);border-radius:99px;transition:width .4s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+.card h2{margin:0 0 6px;font-size:20px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.level-grid{display:grid;gap:10px;margin-top:10px}
+.level-grid button{text-align:left;background:#fff;color:var(--navy);box-shadow:0 4px 0 #e2cdb6;border:2px solid var(--line);padding:14px}
+.level-grid button.selected{border-color:var(--orange);background:#fff1e4}
+.level-grid small{display:block;color:var(--muted);font-weight:700;margin-top:3px}
+.today{display:flex;align-items:center;gap:12px}
+.today .flame{font-size:42px}
+.today p{margin:3px 0}
+/* 路線圖 */
+.path{position:relative;padding:8px 0 20px}
+.unit-head{background:var(--orange);color:#fff;border-radius:18px;padding:12px 14px;margin:18px 0 10px;box-shadow:0 4px 0 var(--orange-d)}
+.unit-head.done{background:var(--teal);box-shadow:0 4px 0 var(--teal-d)}
+.unit-head b{display:block;font-size:17px}
+.unit-head span{font-size:13px;opacity:.9}
+.cells{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cell{width:74px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:28px;padding:0;background:#e9dccd;box-shadow:0 6px 0 #cdbca9;color:#9a8a78}
+.cell.done{background:var(--teal);box-shadow:0 6px 0 var(--teal-d);color:#fff}
+.cell.current{background:var(--orange);box-shadow:0 6px 0 var(--orange-d);color:#fff;animation:bob 1.6s ease-in-out infinite}
+.cell.wait{background:#ffd9b8;box-shadow:0 6px 0 #e9b78c;color:#a36a3a}
+.cell.boss{width:92px;height:86px;font-size:38px}
+.cell:disabled{opacity:1;cursor:default}
+.cell-label{font-size:12px;font-weight:900;color:var(--muted);margin-top:-8px}
+@keyframes bob{50%{transform:translateY(-5px)}}
+/* 課前卡片、結果 */
+.sheet{position:fixed;inset:0;z-index:30;background:#24324acc;display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sheet-box{background:#fff;width:min(560px,100%);border-radius:26px 26px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet-box h2{margin:0 0 8px}
+.ex-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.ex-list li{display:flex;align-items:center;gap:10px;background:#fff6ec;border-radius:14px;padding:10px 12px;font-weight:800}
+.ex-list li .em{font-size:26px}
+.ex-list li small{display:block;color:var(--muted);font-weight:700}
+.safety{display:flex;gap:9px;align-items:flex-start;background:#fff7d6;border:2px solid #ffe07a;border-radius:14px;padding:10px;font-size:13px;font-weight:700;line-height:1.5;margin:10px 0}
+.safety input{width:22px;height:22px;flex:none;accent-color:var(--orange)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+/* 上課畫面 */
+.lesson{position:fixed;inset:0;z-index:40;background:#101820;display:none;color:#fff}
+.lesson.show{display:block}
+.lesson video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.lesson .shade{position:absolute;inset:0;background:linear-gradient(180deg,#0009,#0000 30%,#0000 65%,#000a)}
+.l-top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 0;display:flex;align-items:center;gap:10px}
+.l-top button{min-height:40px;padding:6px 12px;background:#ffffff26;box-shadow:none;font-size:14px}
+.steps{display:flex;gap:6px;flex:1}
+.steps i{flex:1;height:8px;border-radius:99px;background:#ffffff40}
+.steps i.on{background:var(--yellow)}
+.steps i.done{background:var(--teal)}
+.l-center{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;padding:0 16px;text-shadow:0 3px 10px #000a}
+.big{font-size:clamp(70px,24vw,130px);font-weight:1000;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:.38em;opacity:.85}
+.msg{font-size:22px;font-weight:900;margin-top:8px}
+.l-bottom{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(18px + env(safe-area-inset-bottom));text-align:center}
+.ex-name{font-size:30px;font-weight:1000}
+.ex-hint{font-size:15px;font-weight:700;opacity:.9;margin-top:4px}
+.busy{position:absolute;inset:0;display:none;place-items:center;background:#101820e6;font-size:22px;font-weight:900;z-index:5}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* Boss 障礙物 */
+.obstacle{position:absolute;top:18%;right:-90px;font-size:64px;z-index:3;filter:drop-shadow(0 4px 8px #000a)}
+.obstacle.fly{animation:fly var(--t,1.6s) linear forwards}
+@keyframes fly{to{right:calc(100% + 90px)}}
+.warn{position:absolute;top:12%;left:0;right:0;text-align:center;font-size:30px;font-weight:1000;color:var(--yellow);text-shadow:0 3px 8px #000;z-index:4}
+.result-emoji{font-size:64px;text-align:center}
+.result-box{text-align:center}
+.result-box .xp{font-size:34px;font-weight:1000;color:var(--orange)}
+details.card summary{font-weight:900;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:22px;line-height:1.6}
+.debug{border:2px dashed var(--red);border-radius:14px;padding:10px;margin-top:14px;display:none}
+.debug.show{display:block}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">🔥 燃脂<span>大冒險</span></div>
+    <div class="pills"><span class="pill" id="streakPill">🔥 0</span><span class="pill" id="freezePill" title="連勝凍結">🧊 1</span><span class="pill" id="xpPill">⭐ 0</span></div>
+  </header>
+  <div class="rank"><div class="rank-row"><span id="rankName">Lv.1 熱身新手</span><span id="rankText">0 / 150 XP</span></div><div class="bar"><i id="rankBar"></i></div></div>
+
+  <!-- 第一次：選程度 -->
+  <section class="card" id="onboard" hidden>
+    <h2>👋 歡迎！先選你的程度</h2>
+    <p class="muted">每天完成一課（約 3～5 分鐘），用前鏡頭確認你真的有在做動作。次數會隨著單元慢慢增加，程度之後隨時可以改。</p>
+    <div class="level-grid" id="levelGrid">
+      <button data-level="beginner">🌱 新手<small>很久沒運動，或剛開始練：深蹲 10 下起</small></button>
+      <button data-level="normal">💪 一般<small>平常偶爾運動：深蹲 15 下起</small></button>
+      <button data-level="advanced">🔥 進階<small>有固定運動習慣：深蹲 25 下起</small></button>
+    </div>
+  </section>
+
+  <!-- 主畫面 -->
+  <section id="home" hidden>
+    <div class="card today" id="todayCard"><div class="flame" id="todayFlame">🔥</div><div><b id="todayTitle">今天的課程在等你！</b><p class="muted" id="todayText">點路線圖上發亮的那一格開始。</p></div></div>
+    <div class="path" id="path"></div>
+    <details class="card"><summary>📖 最近紀錄</summary><table><tbody id="history"></tbody></table></details>
+    <details class="card"><summary>⚙️ 設定</summary>
+      <p class="muted">目前程度：<b id="levelNow">-</b>。改程度只會影響之後的次數，已完成的進度會保留。</p>
+      <div class="row"><button class="ghost small" data-set-level="beginner">新手</button><button class="ghost small" data-set-level="normal">一般</button><button class="ghost small" data-set-level="advanced">進階</button></div>
+      <p class="muted">🧊 連勝凍結：每週一自動補 1 個（最多存 2 個）。漏掉一天會自動用掉 1 個，連續天數不會斷。</p>
+      <button class="ghost small" id="clearBtn">清除本機紀錄</button>
+    </details>
+    <div class="card"><b>📸 怎麼擺手機</b><p class="muted">手機直立靠在桌上或牆邊，鏡頭大約在腰的高度。人退後約 2 公尺，讓頭到腳都在畫面裡。光線亮一點、穿貼身一點的衣服，計次會比較準。</p></div>
+    <div class="debug" id="debugBox"><b>🧪 測試模式</b><div class="row" style="margin-top:8px"><button class="small" id="debugComplete">直接完成今天</button></div><p class="muted" id="debugInfo"></p></div>
+  </section>
+  <p class="note">訓練紀錄只存在這台裝置的瀏覽器。鏡頭畫面只在手機上即時分析，不會上傳或錄影；MediaPipe 可能傳送使用與效能統計。<br>本遊戲不能取代專業指導；身體不舒服請立刻停止。</p>
+</main>
+
+<!-- 課前卡片 -->
+<div class="sheet" id="prep"><div class="sheet-box">
+  <h2 id="prepTitle">今日課程</h2>
+  <p class="muted" id="prepText"></p>
+  <ul class="ex-list" id="prepList"></ul>
+  <label class="safety"><input type="checkbox" id="safetyCheck"><span>我已確認周圍有足夠空間、地面不滑，會在能力範圍內運動；身體不舒服會立刻停止。</span></label>
+  <div class="row"><button class="ghost" id="prepCancel">先不要</button><button id="prepStart">開始 💪</button></div>
+</div></div>
+
+<!-- 上課畫面 -->
+<div class="lesson" id="lesson">
+  <video id="video" playsinline muted></video>
+  <div class="shade"></div>
+  <div class="l-top"><button id="quitBtn">✕ 結束</button><div class="steps" id="steps"></div></div>
+  <div class="l-center"><div class="big" id="bigNum"></div><div class="msg" id="msg"></div></div>
+  <div class="warn" id="warn" hidden>⚠️ 蹲下！</div>
+  <div class="l-bottom"><div class="ex-name" id="exName"></div><div class="ex-hint" id="exHint"></div></div>
+  <div class="busy" id="busy">載入中…</div>
+</div>
+
+<!-- 結果 -->
+<div class="sheet" id="result"><div class="sheet-box result-box">
+  <div class="result-emoji" id="resultEmoji">🎉</div>
+  <h2 id="resultTitle">完成今日課程！</h2>
+  <div class="xp" id="resultXp">+40 XP</div>
+  <p class="muted" id="resultText"></p>
+  <button id="resultClose" style="width:100%">繼續</button>
+</div></div>
+
+<script type="module">
+// ==LOGIC START==（純邏輯：不碰畫面，tests/logic.test.mjs 會把這段抽出來測）
+const EX = {
+  squat: { name: '深蹲', emoji: '🏋️', base: { beginner: 10, normal: 15, advanced: 25 }, hint: '蹲到大腿接近水平，再站直算一下' },
+  jack:  { name: '開合跳', emoji: '⭐', base: { beginner: 20, normal: 30, advanced: 45 }, hint: '手舉過頭、腳打開，收回來算一下' },
+  knee:  { name: '高抬腿', emoji: '🏃', base: { beginner: 20, normal: 30, advanced: 50 }, hint: '膝蓋抬到腰的高度，左右腳各算一下' },
+  lunge: { name: '弓箭步', emoji: '🦵', base: { beginner: 8, normal: 12, advanced: 20 }, hint: '一腳往後跨、往下蹲再站起來，左右輪流各算一下' },
+};
+const LEVELS = { beginner: '新手', normal: '一般', advanced: '進階' };
+const COMBOS = [['squat','jack','knee'],['lunge','squat','jack'],['knee','lunge','squat'],['jack','knee','lunge'],['squat','knee','jack'],['lunge','jack','squat']];
+const CELLS_PER_UNIT = 7, GROWTH = 1.1, MAX_FREEZE = 2;
+const BOSS_DODGES = { beginner: 6, normal: 8, advanced: 10 };
+const XP = { perExercise: 10, lessonBonus: 10, boss: 60, streak7: 30 };
+const RANKS = [{ xp: 0, name: '熱身新手' }, { xp: 150, name: '汗水學徒' }, { xp: 400, name: '燃脂戰士' }, { xp: 800, name: '肌力騎士' }, { xp: 1400, name: '鋼鐵冒險家' }, { xp: 2200, name: '傳說教練' }];
+// 判定門檻：手機實測後集中在這裡調整
+const TH = {
+  VIS: 0.5,            // 關節可信度下限
+  // 以下除了開合跳，都是「跟這個人站直時相比」的比例，不受身材與距離影響
+  SQUAT_DOWN: 0.6,     // 大腿垂直長度縮到站立時的 60% 以下 = 蹲下
+  SQUAT_UP: 0.88,      // 回到 88% 以上 = 站直
+  JACK_WIDE: 1.4,      // 兩腳距離／肩寬 大於此 = 腳打開
+  JACK_NARROW: 1.15,   // 小於此 = 腳收回
+  KNEE_UP: 0.5,        // 單腳大腿垂直長度縮到站立時的 50% 以下 = 抬腿
+  KNEE_DOWN: 0.8,      // 回到 80% 以上 = 放下
+  LUNGE_DOWN: 0.8,     // 髖部到腳踝高度縮到站立時的 80% 以下 = 蹲下
+  LUNGE_UP: 0.93,      // 回到 93% 以上 = 站起來
+  CROUCH: 0.72,        // Boss 關：大腿垂直長度低於站立時的 72% 算蹲下閃避
+  BASE_DECAY: 0.999,   // 站立基準值每幀衰減，避免一次誤判把基準拉太高
+};
+
+function dayNum(s) { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
+function fromDayNum(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
+function weekKey(s) { const n = dayNum(s), dow = new Date(n * 864e5).getUTCDay(); return fromDayNum(n - ((dow + 6) % 7)); }
+
+function cellInfo(index, level) {
+  const unit = Math.floor(index / CELLS_PER_UNIT), pos = index % CELLS_PER_UNIT, mult = Math.pow(GROWTH, unit);
+  if (pos === CELLS_PER_UNIT - 1) {
+    const dodges = Math.round(BOSS_DODGES[level] * Math.pow(1.08, unit));
+    return { index, unit, pos, boss: true, dodges, obstacles: dodges + 3 };
+  }
+  const combo = COMBOS[(unit * 6 + pos) % COMBOS.length];
+  return { index, unit, pos, boss: false, items: combo.map(key => ({ key, reps: Math.max(1, Math.round(EX[key].base[level] * mult)) })) };
+}
+
+function freshState() { return { v: 1, level: null, xp: 0, streak: 0, bestStreak: 0, lastDone: null, freezes: 1, grantWeek: null, progress: 0, history: [], freezeLog: [] }; }
+
+// 開啟遊戲時呼叫：補發每週凍結、處理漏掉的天數
+function settle(st, today) {
+  const notes = [], wk = weekKey(today);
+  if (st.grantWeek !== wk) {
+    if (st.grantWeek !== null && st.freezes < MAX_FREEZE) { st.freezes++; notes.push({ type: 'freeze-granted' }); }
+    st.grantWeek = wk;
+  }
+  if (st.lastDone && st.streak > 0) {
+    const gap = dayNum(today) - dayNum(st.lastDone);
+    if (gap > 1) {
+      const missed = gap - 1;
+      if (st.freezes >= missed) {
+        st.freezes -= missed;
+        for (let i = 1; i <= missed; i++) st.freezeLog.push(fromDayNum(dayNum(st.lastDone) + i));
+        st.freezeLog = st.freezeLog.slice(-30);
+        st.lastDone = fromDayNum(dayNum(today) - 1);
+        notes.push({ type: 'freeze-used', count: missed });
+      } else {
+        notes.push({ type: 'streak-lost', was: st.streak });
+        st.streak = 0;
+      }
+    }
+  }
+  return notes;
+}
+
+// 今天是否已經完成過至少一格（連續天數已算到今天）
+function doneToday(st, today) { return st.lastDone === today; }
+
+// 完成一格：一天可以做很多格，但連續天數一天只加一次。回傳獲得的 XP
+function completeCell(st, today, label, baseXp) {
+  settle(st, today);
+  let xp = baseXp;
+  if (st.lastDone !== today) {
+    st.streak = st.lastDone === fromDayNum(dayNum(today) - 1) ? st.streak + 1 : 1;
+    st.bestStreak = Math.max(st.bestStreak || 0, st.streak);
+    st.lastDone = today;
+    if (st.streak % 7 === 0) xp += XP.streak7;
+  }
+  st.progress++;
+  st.xp += xp;
+  st.history.unshift({ date: today, label, xp });
+  st.history = st.history.slice(0, 20);
+  return xp;
+}
+
+function rankOf(xp) {
+  let i = 0; RANKS.forEach((r, n) => { if (xp >= r.xp) i = n; });
+  return { index: i, rank: RANKS[i], next: RANKS[i + 1] || null };
+}
+
+// ── 姿勢判定 ──
+function fullBody(lm) {
+  return [0, 11, 12, 23, 24, 25, 26, 27, 28].every(i => {
+    const p = lm[i];
+    return p && (p.visibility ?? 1) >= TH.VIS && p.x > 0.01 && p.x < 0.99 && p.y > 0.01 && p.y < 0.99;
+  });
+}
+
+function metrics(lm, k = 9 / 16) {
+  const g = i => ({ x: lm[i].x * k, y: lm[i].y });
+  const sL = g(11), sR = g(12), hL = g(23), hR = g(24), kL = g(25), kR = g(26), aL = g(27), aR = g(28), wL = g(15), wR = g(16), nose = g(0);
+  const shY = (sL.y + sR.y) / 2, hipY = (hL.y + hR.y) / 2, kneeY = (kL.y + kR.y) / 2, ankY = (aL.y + aR.y) / 2;
+  const torso = Math.max(1e-3, hipY - shY), shoulderW = Math.max(1e-3, Math.abs(sL.x - sR.x)), shin = Math.max(1e-3, ankY - kneeY);
+  return {
+    squat: (kneeY - hipY) / shin,
+    armsUp: wL.y < nose.y && wR.y < nose.y,
+    armsDown: wL.y > shY && wR.y > shY,
+    feet: Math.abs(aL.x - aR.x) / shoulderW,
+    kneeL: (kL.y - hL.y) / torso,
+    kneeR: (kR.y - hR.y) / torso,
+    leg: (ankY - hipY) / torso,
+  };
+}
+
+// 站立基準：記住最近的最大值（站直時最大），回傳目前值相對基準的比例
+function makeBaseline() {
+  let base = null;
+  return v => { base = base === null ? v : Math.max(v, base * TH.BASE_DECAY); return base > 0 ? v / base : 1; };
+}
+
+// 計次器：每個動作一個狀態機，回傳 true 代表剛好 +1
+function makeCounter(key) {
+  let state = key === 'jack' ? 'closed' : 'up', count = 0;
+  const rel = makeBaseline(), relL = makeBaseline(), relR = makeBaseline();
+  const legs = { L: 'down', R: 'down' };
+  const cycle = (ratio, down, up) => {
+    if (state === 'up' && ratio < down) state = 'down';
+    else if (state === 'down' && ratio > up) { state = 'up'; count++; return true; }
+    return false;
+  };
+  return {
+    get count() { return count; },
+    update(m) {
+      if (key === 'squat') return cycle(rel(m.squat), TH.SQUAT_DOWN, TH.SQUAT_UP);
+      if (key === 'lunge') return cycle(rel(m.leg), TH.LUNGE_DOWN, TH.LUNGE_UP);
+      if (key === 'jack') {
+        if (state === 'closed' && m.armsUp && m.feet > TH.JACK_WIDE) state = 'open';
+        else if (state === 'open' && m.armsDown && m.feet < TH.JACK_NARROW) { state = 'closed'; count++; return true; }
+        return false;
+      }
+      if (key === 'knee') {
+        let hit = false;
+        for (const [s, r] of [['L', relL(m.kneeL)], ['R', relR(m.kneeR)]]) {
+          if (legs[s] === 'down' && r < TH.KNEE_UP) { legs[s] = 'up'; count++; hit = true; }
+          else if (legs[s] === 'up' && r > TH.KNEE_DOWN) legs[s] = 'down';
+        }
+        return hit;
+      }
+      return false;
+    },
+  };
+}
+// Boss 關的蹲下偵測
+function makeCrouchDetector() { const rel = makeBaseline(); return m => rel(m.squat) < TH.CROUCH; }
+// ==LOGIC END==
+
+// ── 畫面與流程 ──
+const MODEL = {
+  MODEL_URL: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+  WASM_URL: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm',
+  LIB_URL: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs',
+};
+const STORE = 'fitAdventure.v1';
+const params = new URLSearchParams(location.search);
+const DEBUG = params.has('debug');
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const realToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const today = () => (DEBUG && params.get('today')) || realToday();
+
+let st = freshState();
+function load() {
+  try { const raw = localStorage.getItem(STORE); if (raw) { const x = JSON.parse(raw); if (x && typeof x === 'object') st = { ...freshState(), ...x, history: Array.isArray(x.history) ? x.history : [], freezeLog: Array.isArray(x.freezeLog) ? x.freezeLog : [] }; } }
+  catch (e) { console.warn('讀取紀錄失敗', e); }
+}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { console.warn('儲存失敗', e); } }
+
+// 音效
+let audio = null;
+function beep(freq = 660, dur = 0.12) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq; g.gain.setValueAtTime(0.0001, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.15, audio.currentTime + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur + 0.02);
+  } catch (e) { /* 部分瀏覽器不允許，略過 */ }
+}
+const cheer = () => [0, 1, 2].forEach(i => setTimeout(() => beep(660 + i * 200, 0.16), i * 120));
+
+// ── 主畫面 ──
+function render() {
+  const r = rankOf(st.xp);
+  $('#streakPill').textContent = `🔥 ${st.streak}`;
+  $('#freezePill').textContent = `🧊 ${st.freezes}`;
+  $('#xpPill').textContent = `⭐ ${st.xp}`;
+  $('#rankName').textContent = `Lv.${r.index + 1} ${r.rank.name}`;
+  $('#rankText').textContent = r.next ? `${st.xp - r.rank.xp} / ${r.next.xp - r.rank.xp} XP` : `${st.xp} XP`;
+  $('#rankBar').style.width = (r.next ? Math.min(100, (st.xp - r.rank.xp) / (r.next.xp - r.rank.xp) * 100) : 100) + '%';
+  $('#onboard').hidden = !!st.level;
+  $('#home').hidden = !st.level;
+  if (!st.level) return;
+  $('#levelNow').textContent = LEVELS[st.level];
+  const done = doneToday(st, today());
+  $('#todayFlame').textContent = done ? '✅' : '🔥';
+  $('#todayTitle').textContent = done ? `今天完成了，連續 ${st.streak} 天！` : st.streak ? `連續 ${st.streak} 天，今天也來一課！` : '今天的課程在等你！';
+  $('#todayText').textContent = done ? '還想多練可以繼續下一格；明天記得回來保持連續天數 🔥' : '點路線圖上發亮的那一格開始。';
+  renderPath(done);
+  $('#history').innerHTML = st.history.length
+    ? st.history.slice(0, 10).map(h => `<tr><td>${h.date}</td><td>${escapeHTML(h.label)}</td><td>⭐ ${h.xp}</td></tr>`).join('')
+    : '<tr><td>還沒有紀錄，完成第一課吧！</td></tr>';
+  if (DEBUG) { $('#debugBox').classList.add('show'); $('#debugInfo').textContent = `today=${today()} lastDone=${st.lastDone} progress=${st.progress}`; }
+}
+function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const SHIFT = [0, 55, 85, 55, 0, -55, 0];
+function renderPath(doneToday) {
+  const path = $('#path'); path.innerHTML = '';
+  const curUnit = Math.floor(st.progress / CELLS_PER_UNIT);
+  for (let u = Math.max(0, curUnit - 1); u <= curUnit + 1; u++) {
+    const unitDone = st.progress >= (u + 1) * CELLS_PER_UNIT;
+    const head = document.createElement('div');
+    head.className = 'unit-head' + (unitDone ? ' done' : '');
+    head.innerHTML = `<b>第 ${u + 1} 單元${unitDone ? ' ✓' : ''}</b><span>${u === 0 ? '暖身起步：四個動作都試一次' : `次數約是第 1 單元的 ${Math.round(Math.pow(GROWTH, u) * 100)}%`}・第 7 格打 Boss</span>`;
+    path.append(head);
+    const cells = document.createElement('div'); cells.className = 'cells';
+    for (let p = 0; p < CELLS_PER_UNIT; p++) {
+      const i = u * CELLS_PER_UNIT + p, info = cellInfo(i, st.level);
+      const b = document.createElement('button');
+      const isCur = i === st.progress;
+      b.className = 'cell' + (info.boss ? ' boss' : '') + (i < st.progress ? ' done' : isCur ? ' current' : '');
+      b.textContent = i < st.progress ? '✓' : info.boss ? '👹' : isCur ? '▶' : '★';
+      b.style.transform = `translateX(${SHIFT[p]}px)`;
+      b.setAttribute('aria-label', `第 ${i + 1} 格${info.boss ? ' Boss 關' : ''}`);
+      b.disabled = !isCur;
+      b.onclick = () => openPrep(info);
+      cells.append(b);
+      if (isCur) { const l = document.createElement('div'); l.className = 'cell-label'; l.style.transform = `translateX(${SHIFT[p]}px)`; l.textContent = doneToday ? '再來一格？' : '今天'; cells.append(l); }
+    }
+    path.append(cells);
+  }
+}
+
+$$('[data-level]').forEach(b => b.onclick = () => { st.level = b.dataset.level; save(); render(); });
+$$('[data-set-level]').forEach(b => b.onclick = () => { st.level = b.dataset.setLevel; save(); render(); });
+$('#clearBtn').onclick = () => { if (!confirm('確定清除這台裝置上的所有紀錄嗎？此操作無法復原。')) return; localStorage.removeItem(STORE); st = freshState(); render(); };
+
+// ── 課前卡片 ──
+let prepCell = null;
+function openPrep(info) {
+  prepCell = info;
+  if (info.boss) {
+    $('#prepTitle').textContent = `👹 第 ${info.unit + 1} 單元 Boss：蹲下閃避`;
+    $('#prepText').textContent = `障礙物會從畫面右邊飛過來，看到「⚠️ 蹲下！」就深蹲躲開。共 ${info.obstacles} 個，閃過 ${info.dodges} 個就過關。`;
+    $('#prepList').innerHTML = `<li><span class="em">🪵</span><div>閃過 ${info.dodges} / ${info.obstacles} 個<small>蹲到大腿接近水平才算閃過</small></div></li>`;
+  } else {
+    $('#prepTitle').textContent = `第 ${info.unit + 1} 單元・第 ${info.pos + 1} 課`;
+    $('#prepText').textContent = '三個動作接著做，每個都會用鏡頭幫你數。做完就完成今天的課程。';
+    $('#prepList').innerHTML = info.items.map(it => `<li><span class="em">${EX[it.key].emoji}</span><div>${EX[it.key].name} ${it.reps} 下<small>${EX[it.key].hint}</small></div></li>`).join('');
+  }
+  $('#prep').classList.add('show');
+}
+$('#prepCancel').onclick = () => $('#prep').classList.remove('show');
+$('#prepStart').onclick = () => {
+  if (!$('#safetyCheck').checked) { $('#safetyCheck').parentElement.classList.add('pop'); setTimeout(() => $('#safetyCheck').parentElement.classList.remove('pop'), 400); return; }
+  $('#prep').classList.remove('show');
+  startLesson(prepCell);
+};
+
+// ── 姿勢模型 ──
+let detectorPromise = null;
+function getDetector() {
+  if (detectorPromise) return detectorPromise;
+  const create = async delegate => {
+    const mod = await import(MODEL.LIB_URL);
+    const files = await mod.FilesetResolver.forVisionTasks(MODEL.WASM_URL);
+    return mod.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MODEL.MODEL_URL, delegate }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+  };
+  detectorPromise = create('GPU').catch(e => { console.warn('GPU 模型載入失敗，改用 CPU', e); return create('CPU'); }).catch(e => { detectorPromise = null; throw e; });
+  return detectorPromise;
+}
+
+// ── 上課流程 ──
+const timers = [];
+function later(fn, ms) { const id = setTimeout(() => { if (L.active) fn(); }, ms); timers.push(id); return id; }
+const L = { active: false, cell: null, phase: 'idle', stream: null, detector: null, loopId: 0, bodySince: 0, lostSince: 0, itemIdx: 0, counter: null, smooth: null, boss: null, pausedMsg: false };
+function setBusy(on, text = '載入中…') { $('#busy').style.display = on ? 'grid' : 'none'; $('#busy').textContent = text; }
+function setBig(t, pop = false) { const b = $('#bigNum'); b.innerHTML = t; if (pop) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } }
+function setMsg(t) { $('#msg').textContent = t; }
+
+async function startLesson(cell) {
+  Object.assign(L, { active: true, cell, phase: 'frame', bodySince: 0, lostSince: 0, itemIdx: 0, counter: null, smooth: null, boss: null });
+  $('#lesson').classList.add('show');
+  $('#steps').innerHTML = cell.boss ? '<i class="on"></i>' : cell.items.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
+  $('#exName').textContent = cell.boss ? '👹 Boss：蹲下閃避' : `${EX[cell.items[0].key].emoji} ${EX[cell.items[0].key].name}`;
+  $('#exHint').textContent = '';
+  setBig(''); setMsg('');
+  beep(520, 0.05);
+  try {
+    if (!DEBUG) {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('NO_CAMERA');
+      setBusy(true, '開啟鏡頭…');
+      L.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } });
+      const v = $('#video'); v.srcObject = L.stream; await v.play();
+      setBusy(true, '載入姿勢模型…');
+      L.detector = await getDetector();
+    }
+    setBusy(false);
+    if (!L.active) return;
+    setMsg('請退後，讓頭到腳都入鏡');
+    loop();
+  } catch (e) {
+    console.error('啟動失敗', e);
+    setBusy(false);
+    const msg = e.name === 'NotAllowedError' ? '鏡頭權限沒有開啟，請在瀏覽器設定允許使用相機後再試一次。' : e.message === 'NO_CAMERA' ? '這個瀏覽器不能使用鏡頭，請用手機的 Safari 或 Chrome 打開。' : '無法啟動，請確認網路正常後再試一次。';
+    stopLesson();
+    showResult('😵', '沒辦法開始', '', msg);
+  }
+}
+
+function stopLesson() {
+  L.active = false; L.phase = 'idle';
+  clearTimeout(L.loopId); cancelAnimationFrame(L.loopId);
+  timers.splice(0).forEach(clearTimeout);
+  $('#warn').hidden = true; $$('.obstacle').forEach(o => o.remove());
+  if (L.stream) { L.stream.getTracks().forEach(t => t.stop()); L.stream = null; }
+  const v = $('#video'); v.pause(); v.srcObject = null;
+  $('#lesson').classList.remove('show');
+}
+
+$('#quitBtn').onclick = () => { if (confirm('要結束這一課嗎？今天的進度不會保存。')) stopLesson(); };
+
+// 每一幀：取得姿勢 → 平滑 → 依階段處理
+function loop() {
+  if (!L.active) return;
+  const lm = readPose();
+  if (lm) step(lm, performance.now());
+  if (DEBUG) L.loopId = setTimeout(loop, 33);
+  else {
+    const v = $('#video');
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => loop()); else L.loopId = requestAnimationFrame(loop);
+  }
+}
+let lastVideoTime = -1;
+function readPose() {
+  let raw = null;
+  if (DEBUG) raw = window.__fitPose || null;
+  else {
+    const v = $('#video');
+    if (v.readyState < 2 || v.currentTime === lastVideoTime) return null;
+    lastVideoTime = v.currentTime;
+    try { raw = L.detector.detectForVideo(v, performance.now()).landmarks?.[0] || null; } catch (e) { console.error('偵測錯誤', e); return null; }
+  }
+  if (!raw) { L.smooth = null; return []; }
+  // 指數平滑，減少抖動造成的誤判
+  if (!L.smooth) L.smooth = raw.map(p => ({ ...p }));
+  else L.smooth = raw.map((p, i) => { const s = L.smooth[i], a = DEBUG ? 1 : 0.6; return { x: s.x + (p.x - s.x) * a, y: s.y + (p.y - s.y) * a, visibility: p.visibility }; });
+  return L.smooth;
+}
+function aspect() { const v = $('#video'); return DEBUG ? 9 / 16 : (v.videoWidth / v.videoHeight) || 9 / 16; }
+
+function step(lm, now) {
+  const body = lm.length && fullBody(lm);
+  if (L.phase === 'frame') {
+    if (!body) { L.bodySince = 0; setMsg('請退後，讓頭到腳都入鏡'); return; }
+    if (!L.bodySince) L.bodySince = now;
+    setMsg('很好，保持不動…');
+    if (now - L.bodySince > 800) startCountdown();
+    return;
+  }
+  if (L.phase === 'count' || L.phase === 'boss') {
+    if (!body) {
+      if (!L.lostSince) L.lostSince = now;
+      if (now - L.lostSince > 600) { setMsg('請回到畫面中，讓頭到腳都入鏡'); L.pausedMsg = true; }
+      return;
+    }
+    L.lostSince = 0;
+    if (L.pausedMsg) { L.pausedMsg = false; setMsg(L.phase === 'boss' ? '看到警告就蹲下！' : '繼續！'); }
+    const m = metrics(lm, aspect());
+    if (L.phase === 'count') {
+      if (L.counter.update(m)) onRep();
+    } else bossFrame(m, now);
+  }
+}
+
+function startCountdown() {
+  L.phase = 'countdown';
+  let n = 3; setBig(n, true); setMsg('準備！'); beep(520);
+  const tick = () => {
+    if (!L.active) return;
+    n--;
+    if (n > 0) { setBig(n, true); beep(520); later(tick, 1000); }
+    else { beep(950); if (L.cell.boss) startBoss(); else startItem(0); }
+  };
+  later(tick, 1000);
+}
+
+function startItem(i) {
+  L.itemIdx = i;
+  const it = L.cell.items[i], ex = EX[it.key];
+  L.counter = makeCounter(it.key);
+  $$('#steps i').forEach((el, n) => el.className = n < i ? 'done' : n === i ? 'on' : '');
+  $('#exName').textContent = `${ex.emoji} ${ex.name}`;
+  $('#exHint').textContent = ex.hint;
+  setBig(`0<small> / ${it.reps}</small>`, true);
+  setMsg('開始！');
+  L.phase = 'count';
+}
+
+function onRep() {
+  const it = L.cell.items[L.itemIdx], c = L.counter.count;
+  setBig(`${Math.min(c, it.reps)}<small> / ${it.reps}</small>`, true);
+  beep(c % 5 === 0 ? 880 : 640);
+  setMsg(it.reps - c <= 3 && it.reps - c > 0 ? `剩 ${it.reps - c} 下！` : '');
+  if (c >= it.reps) {
+    L.phase = 'rest';
+    cheer();
+    const next = L.cell.items[L.itemIdx + 1];
+    setMsg(next ? `完成！下一個：${EX[next.key].name}` : '全部完成！');
+    later(() => { if (next) startItem(L.itemIdx + 1); else finishLesson(); }, next ? 2500 : 1200);
+  }
+}
+
+function finishLesson() {
+  const cell = L.cell;
+  stopLesson();
+  const first = !doneToday(st, today());
+  const xp = completeCell(st, today(), `第 ${cell.unit + 1} 單元・第 ${cell.pos + 1} 課`, XP.perExercise * cell.items.length + XP.lessonBonus);
+  save(); render();
+  if (first) showResult('🎉', '完成今日課程！', `+${xp} XP`, `連續 ${st.streak} 天 🔥${st.streak % 7 === 0 ? `　滿 7 天加碼 +${XP.streak7} XP！` : ''}`);
+  else showResult('💪', '加練完成！', `+${xp} XP`, '今天的連續天數已經算過了，多練的 XP 照樣累積。');
+}
+
+// ── Boss：蹲下閃避 ──
+function startBoss() {
+  const cell = L.cell;
+  L.phase = 'boss';
+  L.boss = { total: cell.obstacles, need: cell.dodges, sent: 0, dodged: 0, hit: 0, crouchTimes: [], crouched: makeCrouchDetector() };
+  setBig(`0<small> / ${cell.dodges}</small>`, true);
+  $('#exHint').textContent = '看到「⚠️ 蹲下！」就深蹲，障礙物飛過頭頂就算閃過';
+  setMsg('看到警告就蹲下！');
+  later(sendObstacle, 1500);
+}
+function bossFrame(m, now) {
+  if (L.boss.crouched(m)) { const t = L.boss.crouchTimes; t.push(now); if (t.length > 200) t.shift(); }
+}
+function sendObstacle() {
+  const B = L.boss; if (!L.active || !B) return;
+  B.sent++;
+  const flyMs = 1800, impactMs = 1100;  // 障礙物飛到人頭上方的時間點
+  const ob = document.createElement('div');
+  ob.className = 'obstacle'; ob.textContent = ['🪵', '🔥', '🥊', '🌵'][B.sent % 4];
+  ob.style.setProperty('--t', flyMs + 'ms');
+  $('#lesson').append(ob);
+  $('#warn').hidden = false; beep(440, 0.08);
+  requestAnimationFrame(() => ob.classList.add('fly'));
+  const start = performance.now();
+  later(() => {
+    const impact = start + impactMs;
+    const ok = B.crouchTimes.some(t => t >= impact - 450 && t <= impact + 150);
+    if (ok) { B.dodged++; beep(880); setMsg('閃過了！'); }
+    else { B.hit++; beep(200, 0.2); setMsg('💥 被打到了！下次早點蹲'); ob.textContent = '💥'; }
+    $('#warn').hidden = true;
+    setBig(`${Math.min(B.dodged, B.need)}<small> / ${B.need}</small>`, true);
+  }, impactMs + 150);
+  later(() => ob.remove(), flyMs + 100);
+  if (B.sent < B.total) later(sendObstacle, 3200);
+  else later(finishBoss, flyMs + 600);
+}
+function finishBoss() {
+  const B = L.boss, cell = L.cell;
+  const win = B.dodged >= B.need;
+  stopLesson();
+  if (!win) { showResult('😤', 'Boss 還站著！', '', `閃過 ${B.dodged} 個，要 ${B.need} 個才能過關。休息一下再挑戰，今天還可以再試。`); return; }
+  const xp = completeCell(st, today(), `第 ${cell.unit + 1} 單元 Boss`, XP.boss);
+  save(); render();
+  showResult('🏆', `打倒第 ${cell.unit + 1} 單元 Boss！`, `+${xp} XP`, `閃過 ${B.dodged} / ${B.total} 個。解鎖第 ${cell.unit + 2} 單元，次數會再增加一點。連續 ${st.streak} 天 🔥`);
+}
+
+// ── 結果 ──
+function showResult(emoji, title, xp, text) {
+  $('#resultEmoji').textContent = emoji; $('#resultTitle').textContent = title;
+  $('#resultXp').textContent = xp; $('#resultXp').hidden = !xp; $('#resultText').textContent = text;
+  $('#result').classList.add('show');
+}
+$('#resultClose').onclick = () => $('#result').classList.remove('show');
+
+// 離開頁面時關鏡頭
+document.addEventListener('visibilitychange', () => { if (document.hidden && L.active && !DEBUG) { stopLesson(); showResult('⏸️', '課程已暫停', '', '離開畫面時會自動關閉鏡頭，今天的這一課要重新開始。'); } });
+
+// ── 啟動 ──
+load();
+const notes = settle(st, today());
+save();
+render();
+for (const n of notes) {
+  if (n.type === 'freeze-used') showResult('🧊', `用掉 ${n.count} 個連勝凍結`, '', `你漏了 ${n.count} 天，凍結幫你保住了連續 ${st.streak} 天。今天記得來一課！`);
+  if (n.type === 'streak-lost') showResult('💔', '連續天數歸零了', '', `上次連續了 ${n.was} 天。沒關係，今天重新開始！`);
+}
+if (DEBUG) {
+  window.__fit = { get state() { return st; }, L, metrics, fullBody, cellInfo };
+  $('#debugComplete').onclick = () => { const info = cellInfo(st.progress, st.level); const xp = completeCell(st, today(), `（測試）第 ${info.index + 1} 格`, info.boss ? XP.boss : 40); save(); render(); showResult('🧪', '測試完成', `+${xp} XP`, ''); };
+}
+</script>
+</body>
+</html>
